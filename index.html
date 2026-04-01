@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGNITE Learning × Santarome — Formation Animatrices (Mobile Ready)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: #F4F4F4; color: #2D3142; -webkit-font-smoothing: antialiased; }
+  :root {
+    --orange: #FF6B35; --dark: #2D3142; --light: #F4F4F4; --accent: #4F5D75;
+    --white: #FFFFFF; --green: #2ECC71; --red: #E74C3C; --gold: #F0A500;
+    --orange-light: rgba(255,107,53,0.1); --orange-med: rgba(255,107,53,0.2);
+    --accent-light: rgba(79,93,117,0.1);
+  }
+  #root { min-height: 100vh; }
+  .fade-in { animation: fadeIn 0.4s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  .module-card { transition: all 0.25s ease; }
+  .module-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.1) !important; }
+  .module-card.locked:hover { transform: none; box-shadow: none !important; }
+  .quiz-option { transition: all 0.2s ease; }
+  .quiz-option:not(.disabled):hover { transform: translateX(4px); }
+  .product-card { transition: all 0.3s ease; }
+  .product-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.08); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--orange), #ff8a5c);
+    color: white; border: none; border-radius: 12px; padding: 16px 24px;
+    font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+    box-shadow: 0 4px 15px rgba(255,107,53,0.35); transition: all 0.2s;
+  }
+  .btn-primary:hover { box-shadow: 0 6px 22px rgba(255,107,53,0.5); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--white); color: var(--accent); border: 2px solid var(--accent);
+    border-radius: 12px; padding: 14px 24px; font-size: 15px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: var(--accent-light); }
+  .btn-green { border-color: var(--green); color: var(--green); }
+  .btn-green:hover { background: rgba(46,204,113,0.08); }
+  ::selection { background: var(--orange-med); }
+  @media (max-width: 600px) {
+    .grid-modules { grid-template-columns: 1fr !important; }
+    .flex-wrap-mobile { flex-direction: column !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const { useState, useEffect, useRef, useCallback } = React;
+// ═══════════════════════════════════════════════════════════════
+// DATA: 10 MODULES COMPLETS
+// ═══════════════════════════════════════════════════════════════
+const MODULES = [
+    {
+        id: 1, title: "L'Univers Santarome", subtitle: "Histoire, valeurs & Complexe PGA®",
+        icon: "🌿", duration: "15 min",
+        content: {
+            sections: [
+                { title: "L'histoire Santarome", text: "Fondé en 1983, le Laboratoire Santarome est un pionnier français de la phytothérapie. Depuis plus de 40 ans, la marque s'engage pour le bien-être naturel en puisant son expertise au cœur de la nature. Tous les produits sont Bio, Vegan et fabriqués en France." },
+                { title: "Le Complexe Exclusif PGA®", text: "Le cœur de l'expertise Santarome repose sur son Complexe PGA® qui associe 4 approches complémentaires pour une action globale, de fond et ciblée :",
+                    bullets: ["P — Phytothérapie : extraits de plantes hautement dosés", "G — Gemmothérapie : bourgeons frais, Bio, cueillis à la main en France", "A — Aromathérapie : huiles essentielles sélectionnées", "+ Micronutrition : vitamines, minéraux, oligo-éléments"] },
+                { title: "Les engagements qualité", text: "Points clés à retenir pour le conseil :",
+                    bullets: ["Formules fortement dosées en actifs (dosages parmi les plus élevés du marché)", "Bio dès que l'approvisionnement le permet", "Bourgeons garantis frais, Bio, sauvages, cueillis à la main en France", "Fabriqué en France par des façonniers experts", "Note client : 4.8/5 sur +20 000 avis", "Distinctions : Meilleur Produit Pharma"] }
+            ],
+            products: [
+                { name: "Sève de Bouleau Bio", category: "Best-seller", format: "Bouteille 500ml",
+                    keyPoints: ["100% pure", "Sans conservateur, sans alcool", "Sans pasteurisation", "Fabrication unique 'de l'arbre à la bouteille'"],
+                    usage: "Aux changements saisonniers", argument: "Notre référence n°1 ! Idéale en cure détox saisonnière, elle reminéralise et purifie l'organisme." },
+                { name: "Bien-Être du Foie Bio", category: "Best-seller", format: "Ampoules",
+                    keyPoints: ["Artichaut Bio : 2500 mg équivalent plante sèche", "Trio de bourgeons Bio : Bouleau, Genévrier, Romarin", "Pissenlit Bio pour le fonctionnement normal du foie"],
+                    usage: "1 ampoule/jour pendant 20 jours", argument: "La référence phare en détox hépatique. Le dosage en Artichaut est l'un des plus élevés du marché." }
+            ]
+        },
+        quiz: [
+            { question: "Que signifie le 'P' dans le Complexe PGA® ?", options: ["Probiotique", "Phytothérapie", "Protéine", "Pharmacologie"], correct: 1, explanation: "Le P signifie Phytothérapie — l'utilisation d'extraits de plantes hautement dosés." },
+            { question: "Depuis quelle année Santarome existe-t-il ?", options: ["1995", "2003", "1983", "1970"], correct: 2, explanation: "Santarome a été fondé en 1983, soit plus de 40 ans d'expertise." },
+            { question: "Comment sont récoltés les bourgeons Santarome ?", options: ["Machine industrielle", "Cueillis à la main en France", "Importés d'Asie", "Culture en serre"], correct: 1, explanation: "Les bourgeons sont garantis frais, Bio, sauvages et cueillis à la main en France." }
+        ]
+    },
+    {
+        id: 2, title: "Détox & Digestion", subtitle: "Foie, transit & confort digestif",
+        icon: "🍃", duration: "20 min",
+        content: {
+            sections: [
+                { title: "Comprendre les besoins client", text: "La détox et la digestion sont les premières demandes en parapharmacie. Les signaux d'alerte chez le client :",
+                    bullets: ["Fatigue persistante, teint terne → foie surchargé", "Ballonnements, lourdeurs après repas → inconfort digestif", "Transit irrégulier → besoin de régulation", "Post-fêtes, changement de saison → cure détox"] },
+                { title: "Les formats disponibles", text: "Santarome propose plusieurs formats adaptés aux préférences client :",
+                    bullets: ["Ampoules : action rapide, format liquide, cure de 20 jours", "Bourgeons (gouttes) : 15 gouttes/jour pendant 1 mois, action en profondeur", "Gélules/comprimés : cure de 1 mois, pratiques à transporter", "Gummies : format ludique, cure de 3 mois"] },
+                { title: "L'argument massue : le dosage", text: "Santarome se distingue par ses dosages élevés. Ex : Artichaut Bio à 2500 mg équivalent plante sèche par ampoule — un des dosages les plus forts du marché. C'est L'argument différenciant en rayon face à la concurrence." }
+            ],
+            products: [
+                { name: "Bien-Être du Foie Bio", category: "Détox", format: "Ampoules x20",
+                    keyPoints: ["Artichaut Bio 2500 mg éq. plante sèche", "Trio bourgeons Bio : Bouleau, Genévrier, Romarin", "Action globale drainante + antioxydante sur le foie"],
+                    usage: "1 ampoule/jour, 20 jours", argument: "Notre best-seller détox ! Le dosage en artichaut est imbattable." },
+                { name: "Desmodium 2500", category: "Détox", format: "Ampoules",
+                    keyPoints: ["Desmodium 2500 mg éq. plante sèche", "Favorise le fonctionnement hépatique", "Trio bourgeons Bio"],
+                    usage: "1 ampoule/jour, 20 jours", argument: "Pour les clients qui connaissent déjà le Desmodium — notre dosage est premium." },
+                { name: "Programme Détox Bio 30 jours", category: "Détox", format: "Programme 3 étapes",
+                    keyPoints: ["Triple action : DÉTOXIFIE, ÉLIMINE, REMINÉRALISE", "Complexe ULTRA DÉTOX Bio exclusif", "Programme complet en 30 jours"],
+                    usage: "Programme de 30 jours en 3 phases", argument: "Pour le client motivé qui veut un programme complet et structuré." },
+                { name: "Radis Noir Bio", category: "Digestion", format: "Ampoules",
+                    keyPoints: ["Jus concentré de Radis noir Bio : 3750 mg", "Trio bourgeons Bio", "Action drainante puissante"],
+                    usage: "1 ampoule/jour", argument: "Excellent pour les excès alimentaires et les lendemains difficiles." }
+            ]
+        },
+        quiz: [
+            { question: "Un client se plaint de fatigue et de teint terne. Quelle gamme proposer en priorité ?", options: ["Minceur", "Détox Foie", "Sommeil", "Mémoire"], correct: 1, explanation: "Fatigue + teint terne = signes classiques d'un foie surchargé. On oriente vers la détox hépatique." },
+            { question: "Quel est le dosage en Artichaut Bio des ampoules Bien-Être du Foie ?", options: ["500 mg", "1000 mg", "2500 mg", "5000 mg"], correct: 2, explanation: "2500 mg d'équivalent plante sèche — un des dosages les plus élevés du marché. C'est l'argument clé !" },
+            { question: "Quelle durée pour une cure d'ampoules Santarome ?", options: ["7 jours", "20 jours", "60 jours", "90 jours"], correct: 1, explanation: "Les cures d'ampoules durent en moyenne 20 jours. Les gummies sont sur 3 mois." },
+            { question: "Le Programme Détox Bio 30 jours a combien d'étapes ?", options: ["2 étapes", "3 étapes", "4 étapes", "5 étapes"], correct: 1, explanation: "3 étapes : Détoxifie → Élimine → Reminéralise. Triple action avec un complexe Ultra Détox Bio commun." }
+        ],
+        roleplay: {
+            scenario: "Une cliente entre dans la parapharmacie après les fêtes de fin d'année. Elle dit : « Je me sens lourde, ballonnée, j'ai le teint gris. Il me faudrait quelque chose pour me nettoyer de l'intérieur. »",
+            clientProfile: "Femme, 42 ans, habituée des produits naturels, budget moyen",
+            idealResponse: ["Accueillir et valider : « Je comprends, après les fêtes c'est tout à fait normal ! »", "Identifier le besoin : détox globale + confort digestif", "Proposer Bien-Être du Foie Bio (best-seller, dosage élevé en Artichaut)", "Mentionner le Complexe PGA® pour rassurer sur la qualité", "Suggérer la Sève de Bouleau Bio en complément pour reminéraliser", "Expliquer la posologie : 1 ampoule/jour pendant 20 jours, le matin"]
+        }
+    },
+    {
+        id: 3, title: "Énergie & Vitalité", subtitle: "Tonus, fatigue & immunité",
+        icon: "⚡", duration: "18 min",
+        content: {
+            sections: [
+                { title: "Les profils clients énergie", text: "La fatigue est le motif n°1 de consultation en pharmacie. Identifier le type de fatigue :",
+                    bullets: ["Fatigue matinale / difficulté au réveil → manque de tonus de fond", "Coup de mou en milieu de journée → besoin d'un boost ponctuel", "Fatigue post-maladie / convalescence → reminéralisation nécessaire", "Fatigue chronique + stress → double approche énergie + adaptogène"] },
+                { title: "Les actifs clés Santarome Énergie",
+                    bullets: ["Guarana : boost immédiat, contient de la caféine naturelle", "Ginseng : tonique général, performances physiques et mentales", "Maca Bio : énergie sans caféine, performances physiques et mentales", "Acérola Bio : vitamine C naturelle, anti-fatigue", "Magnésium marin + Vitamine B6 : réduction de la fatigue (Magné Marin 360)"] }
+            ],
+            products: [
+                { name: "Vita'Max Booster 6G", category: "Énergie", format: "Ampoules",
+                    keyPoints: ["Coup de BOOST immédiat", "35 mg de caféine naturelle par ampoule", "Guarana, Ginseng, Gingembre, Baobab"],
+                    usage: "1 ampoule/jour le matin", argument: "Pour le client pressé qui a besoin d'un coup de fouet immédiat !" },
+                { name: "Magné Marin 360", category: "Énergie", format: "Comprimés",
+                    keyPoints: ["Magnésium + Vitamine B6", "Réduit la fatigue", "Fonctionnement normal du système nerveux"],
+                    usage: "Cure de 1 mois", argument: "Le magnésium est LE complément le plus demandé. Notre formule marine est hautement assimilable." },
+                { name: "Maca Tonus Bio", category: "Énergie", format: "Ampoules",
+                    keyPoints: ["Tonique SANS caféine", "Maca Bio 1000 mg éq. plante sèche", "Moringa + 3 bourgeons Bio"],
+                    usage: "1 ampoule/jour", argument: "Parfait pour les clients sensibles à la caféine ou qui veulent de l'énergie naturelle." },
+                { name: "Acérola Bio", category: "Immunité", format: "Comprimés à croquer",
+                    keyPoints: ["Vitamine C naturelle d'Acérola Bio", "Soutient le système immunitaire", "Réduit la fatigue"],
+                    usage: "1 comprimé/jour", argument: "En prévention hivernale ou en cas de coup de froid, c'est le réflexe vitamine C naturelle." }
+            ]
+        },
+        quiz: [
+            { question: "Un client veut de l'énergie SANS caféine. Que proposer ?", options: ["Vita'Max Booster 6G", "Maca Tonus Bio", "Guarana Bio", "Programme Détox"], correct: 1, explanation: "Maca Tonus Bio est un tonique SANS caféine, à base de Maca et Moringa." },
+            { question: "Le Magné Marin 360 contribue à quoi ?", options: ["La perte de poids", "La réduction de la fatigue", "Le bronzage", "La digestion"], correct: 1, explanation: "Le magnésium et la vitamine B6 contribuent à réduire la fatigue et au fonctionnement normal du système nerveux." },
+            { question: "Combien de mg de caféine naturelle dans le Vita'Max Booster ?", options: ["10 mg", "35 mg", "75 mg", "100 mg"], correct: 1, explanation: "35 mg de caféine naturelle par ampoule — un boost maîtrisé." }
+        ]
+    },
+    {
+        id: 4, title: "Sommeil & Sérénité", subtitle: "Stress, anxiété & qualité du sommeil",
+        icon: "🌙", duration: "18 min",
+        content: {
+            sections: [
+                { title: "Sommeil et stress : un duo infernal", text: "Stress et troubles du sommeil sont intimement liés. Souvent le client vient pour l'un et souffre aussi de l'autre :",
+                    bullets: ["Difficulté d'endormissement → composante stress/anxiété", "Réveils nocturnes → besoin d'une action prolongée", "Sommeil non réparateur → qualité de sommeil à améliorer", "Stress chronique + irritabilité → approche adaptogène"] }
+            ],
+            products: [
+                { name: "Somnifor 4 Actions", category: "Sommeil", format: "Gélules",
+                    keyPoints: ["4 actions sur le sommeil", "Formule complète", "Mélatonine + plantes"],
+                    usage: "Cure de 1 mois", argument: "Notre formule sommeil la plus complète : elle agit sur les 4 dimensions du sommeil." },
+                { name: "Griffonia Rhodiola", category: "Stress", format: "Gélules",
+                    keyPoints: ["Griffonia titré en 5-HTP (acide aminé rare)", "Rhodiola adaptogène", "Action sur l'humeur et le bien-être"],
+                    usage: "Cure de 1 mois", argument: "Le 5-HTP est un précurseur de la sérotonine. Pour les clients stressés." },
+                { name: "Stress Control Bio", category: "Stress", format: "Gélules",
+                    keyPoints: ["Fortement dosé en Safran Bio", "Maintien du bien-être mental", "Bio et Vegan"],
+                    usage: "Cure de 1 mois", argument: "Le Safran est reconnu pour ses propriétés sur l'humeur. Notre dosage Bio est parmi les plus élevés." }
+            ]
+        },
+        quiz: [
+            { question: "Le Griffonia est titré en quel acide aminé ?", options: ["Tryptophane", "5-HTP", "GABA", "Mélatonine"], correct: 1, explanation: "Le Griffonia est titré en 5-HTP, un acide aminé rare précurseur de la sérotonine." },
+            { question: "Stress Control Bio est fortement dosé en quoi ?", options: ["Valériane", "Passiflore", "Safran Bio", "Lavande"], correct: 2, explanation: "Le Safran Bio est l'actif phare du Stress Control." }
+        ],
+        roleplay: {
+            scenario: "Un homme d'une quarantaine d'années vous dit : « Je n'arrive plus à dormir. Je suis tendu en permanence au travail, et le soir impossible de décrocher. Ma femme me dit que je suis irritable. »",
+            clientProfile: "Homme, 43 ans, cadre stressé, premier achat en parapharmacie naturelle",
+            idealResponse: ["Accueillir sans juger : « Je comprends, c'est un cercle vicieux stress-sommeil très fréquent. »", "Poser des questions : Depuis combien de temps ? Prend-il des médicaments ?", "Proposer le pack Griffonia Rhodiola + Stress Control Bio", "Expliquer le 5-HTP : précurseur de sérotonine, action sur l'humeur ET le sommeil", "Rassurer : produits Bio, naturels, sans dépendance", "Conseiller : prendre le Griffonia le soir, le Stress Control le matin"]
+        }
+    },
+    {
+        id: 5, title: "Beauté & Cheveux", subtitle: "Kératine, peau, ongles",
+        icon: "✨", duration: "15 min",
+        content: {
+            sections: [
+                { title: "La nutricosmétique : la beauté de l'intérieur", text: "Marché en pleine croissance ! Les clientes veulent des solutions naturelles pour :",
+                    bullets: ["Chute de cheveux / cheveux fins → gamme Force & Croissance", "Ongles cassants → kératine + minéraux", "Peau terne / rides → antioxydants + collagène", "Préparation solaire → autobronzant + caroténoïdes"] }
+            ],
+            products: [
+                { name: "Sublimes Cheveux Force & Croissance", category: "Beauté", format: "Gélules",
+                    keyPoints: ["Booste la croissance des cheveux", "Kératine + actifs ciblés", "Gamme complète anti-chute"],
+                    usage: "Cure de 2-3 mois", argument: "Résultats visibles dès 3 semaines : brillance, résistance, croissance." },
+                { name: "Autobronzant & Préparateur Solaire", category: "Beauté", format: "Gélules",
+                    keyPoints: ["Complexe de caroténoïdes", "Prépare la peau au soleil", "Effet bonne mine"],
+                    usage: "Commencer 2-3 semaines avant l'exposition", argument: "Best-seller saisonnier ! Indispensable en rayon dès le printemps." }
+            ]
+        },
+        quiz: [
+            { question: "Au bout de combien de temps voit-on les premiers effets des compléments kératine ?", options: ["2-3 jours", "2-3 semaines", "2-3 mois", "6 mois"], correct: 1, explanation: "Dès 2-3 semaines de prise régulière." },
+            { question: "Quand commencer l'Autobronzant & Préparateur Solaire ?", options: ["Le jour du départ", "2-3 semaines avant l'exposition", "1 jour avant", "Après le bronzage"], correct: 1, explanation: "2-3 semaines avant pour préparer la peau de l'intérieur." }
+        ]
+    },
+    {
+        id: 6, title: "Minceur & Drainage", subtitle: "Rétention d'eau, brûleurs, ventre plat",
+        icon: "🎯", duration: "18 min",
+        content: {
+            sections: [
+                { title: "Les 4 leviers minceur Santarome", text: "Santarome structure son offre minceur autour de 4 actions complémentaires :",
+                    bullets: ["DÉTOX : éliminer les toxines accumulées", "DRAINAGE : favoriser l'élimination de l'eau", "BRÛLE : activer la combustion naturelle des graisses", "COUPE-FAIM : déclencher la satiété"] }
+            ],
+            products: [
+                { name: "Rétention d'Eau Bio", category: "Minceur", format: "Ampoules",
+                    keyPoints: ["4-en-1 : Draine, Détoxifie, Affine, Soutient la circulation", "6 plantes Bio + 3 bourgeons Bio", "Action sur les jambes lourdes"],
+                    usage: "1 ampoule/jour, 20 jours", argument: "Notre incontournable minceur ! 4 actions en 1 produit." },
+                { name: "Programme Ultra Minceur Bio 30 jours", category: "Minceur", format: "Programme 3 étapes",
+                    keyPoints: ["Triple action : DÉTOXIFIE, DRAINE, BRÛLE", "Complexe ULTRA BRÛLEUR Bio : Guarana, Ananas, Cassis", "Programme structuré en 30 jours"],
+                    usage: "Programme de 30 jours en 3 phases", argument: "Le programme le plus complet pour des résultats." }
+            ]
+        },
+        quiz: [
+            { question: "Quelles sont les 4 actions de Rétention d'Eau Bio ?", options: ["Draine, Détoxifie, Affine, Circule", "Brûle, Draine, Coupe, Élimine", "Détox, Minceur, Beauté, Sommeil", "Hydrate, Nourrit, Protège, Répare"], correct: 0, explanation: "Draine, Détoxifie, Affine la silhouette et Soutient la circulation." },
+            { question: "Le Programme Ultra Minceur utilise quel complexe exclusif ?", options: ["Ultra Détox Bio", "Ultra Brûleur Bio", "Ultra Draineur Bio", "Ultra Minceur Bio"], correct: 1, explanation: "Le complexe ULTRA BRÛLEUR Bio associe Guarana, Ananas et Cassis." }
+        ],
+        roleplay: {
+            scenario: "Une cliente de 35 ans vient vous voir : « J'ai essayé plein de régimes, rien ne marche. Ma copine m'a parlé de gummies minceur. J'aimerais perdre avant l'été. »",
+            clientProfile: "Femme, 35 ans, découragée, budget flexible, motivée par la saison",
+            idealResponse: ["Valider la démarche : « C'est bien de chercher des solutions naturelles ! »", "Expliquer qu'une approche globale est plus efficace", "Proposer le Programme Ultra Minceur Bio 30 jours", "Compléter avec Rétention d'Eau Bio si jambes lourdes", "Rappeler que les compléments accompagnent une alimentation équilibrée", "Planifier : commencer maintenant pour des résultats d'ici l'été"]
+        }
+    },
+    {
+        id: 7, title: "Bien-Être Global", subtitle: "Ménopause, confort urinaire, articulations",
+        icon: "🌸", duration: "15 min",
+        content: {
+            sections: [
+                { title: "Les besoins spécifiques", text: "Ces demandes nécessitent une écoute particulière :",
+                    bullets: ["Ménopause : bouffées de chaleur, humeur → Bourgeon de Framboisier", "Confort urinaire : infections à répétition → Bourgeon de Noisetier", "Articulations : douleurs, raideurs → Harpagophytum Bio", "Circulation : jambes lourdes → Vigne Rouge, Marronnier"] }
+            ],
+            products: [
+                { name: "Macérat Ménopause Bio", category: "Bien-être", format: "Gouttes",
+                    keyPoints: ["Trio bourgeons Bio : Framboisier, Airelle, Bouleau", "Le Framboisier aide pour la ménopause", "Bourgeons frais, Bio, sauvages, cueillis à la main"],
+                    usage: "15 gouttes/jour dans un verre d'eau", argument: "La gemmothérapie est l'approche la plus douce pour la ménopause." },
+                { name: "Harpagophytum Bio 2000", category: "Articulations", format: "Ampoules",
+                    keyPoints: ["Harpagophytum Bio 2000 mg éq. plante sèche", "Confort articulaire", "Trio bourgeons Bio : Pin, Cassis, Bouleau"],
+                    usage: "1 ampoule/jour, 20 jours", argument: "Dosage premium pour un confort articulaire optimal." }
+            ]
+        },
+        quiz: [
+            { question: "Quel bourgeon aide à mieux supporter la ménopause ?", options: ["Bouleau", "Framboisier", "Romarin", "Cassis"], correct: 1, explanation: "Le bourgeon de Framboisier est la référence en gemmothérapie pour la ménopause." },
+            { question: "L'Harpagophytum agit sur quel besoin ?", options: ["Sommeil", "Minceur", "Confort articulaire", "Mémoire"], correct: 2, explanation: "L'Harpagophytum Bio est LA plante du confort articulaire." }
+        ]
+    },
+    {
+        id: 8, title: "Mémoire & Concentration", subtitle: "Ginkgo, performances cognitives",
+        icon: "🧠", duration: "12 min",
+        content: {
+            sections: [
+                { title: "Les profils clients mémoire",
+                    bullets: ["Étudiants en période d'examens → boost cognitif", "Seniors : maintien des fonctions cognitives", "Actifs surmenés : concentration et clarté mentale", "Post-convalescence : récupération des capacités"] }
+            ],
+            products: [
+                { name: "Ginkgo Bio 2000", category: "Mémoire", format: "Ampoules",
+                    keyPoints: ["Fortement dosé en Ginkgo Bio", "Maintien d'une bonne mémoire", "Bonne circulation sanguine"],
+                    usage: "1 ampoule/jour, 20 jours", argument: "Le Ginkgo est LA référence mémoire. Notre dosage Bio est parmi les plus élevés." }
+            ]
+        },
+        quiz: [
+            { question: "Le Ginkgo contribue à quoi ?", options: ["Perte de poids", "Bonne mémoire et circulation", "Qualité du sommeil", "Bronzage"], correct: 1, explanation: "Le Ginkgo Biloba contribue à la mémoire et à la circulation sanguine." }
+        ]
+    },
+    {
+        id: 9, title: "Techniques de Conseil", subtitle: "Méthode de vente en parapharmacie",
+        icon: "💬", duration: "20 min",
+        content: {
+            sections: [
+                { title: "La méthode ACCROCHE", text: "Un framework en 8 étapes pour chaque interaction client :",
+                    bullets: ["A — ACCUEILLIR : sourire, contact visuel, phrase d'ouverture", "C — CREUSER : questions ouvertes pour identifier le vrai besoin", "C — CONSEILLER : proposer le produit adapté avec ses bénéfices clés", "R — RASSURER : Complexe PGA®, Bio, Made in France, avis clients", "O — OUVRIR : produit complémentaire (vente additionnelle)", "C — CONCLURE : résumer, posologie, inviter à revenir", "H — HUMANISER : conseil personnel, sourire, créer du lien", "E — ENGAGER : proposer un suivi, parler du diagnostic en ligne"] },
+                { title: "Les erreurs à éviter",
+                    bullets: ["❌ Proposer sans écouter le besoin réel", "❌ Surcharger avec trop de produits", "❌ Utiliser du jargon technique sans vulgariser", "❌ Oublier la posologie et la durée de cure", "❌ Ne pas créer de lien émotionnel"] },
+                { title: "Les phrases qui font vendre",
+                    bullets: ["« C'est notre best-seller, nos clients en redemandent ! »", "« Le dosage est l'un des plus élevés du marché. »", "« Tout est Bio, Vegan et fabriqué en France. »", "« Nos bourgeons sont cueillis à la main. »", "« Faites le diagnostic sur santarome.fr pour affiner. »"] }
+            ],
+            products: []
+        },
+        quiz: [
+            { question: "Quelle est la première étape de la méthode ACCROCHE ?", options: ["Conseiller", "Accueillir", "Creuser", "Rassurer"], correct: 1, explanation: "ACCUEILLIR est toujours la première étape." },
+            { question: "Quelle erreur est la plus fréquente en conseil ?", options: ["Trop sourire", "Proposer sans écouter le besoin", "Parler du Bio", "Donner la posologie"], correct: 1, explanation: "L'erreur n°1 est de proposer un produit sans avoir écouté le besoin." }
+        ],
+        roleplay: {
+            scenario: "Une cliente hésite entre 2 produits détox et vous dit « Je ne sais pas lequel choisir, ils font la même chose non ? ». Utilisez la méthode ACCROCHE.",
+            clientProfile: "Femme, 50 ans, indécise, compare les prix",
+            idealResponse: ["A — « Bonne question ! Je vais vous aider à choisir. »", "C — « C'est pour quoi exactement ? Post-fêtes, cure saisonnière ? »", "C — Différencier les 2 produits selon son besoin précis", "R — « Les deux sont Bio et très bien notés (4.8/5). »", "O — « En complément, la Sève de Bouleau est parfaite pour reminéraliser. »", "C — « Je vous recommande celui-ci, 1 ampoule/jour pendant 20 jours. »", "H+E — « Revenez me dire comment ça s'est passé ! »"]
+        }
+    },
+    {
+        id: 10, title: "Évaluation Finale", subtitle: "Testez vos connaissances globales",
+        icon: "🏆", duration: "15 min",
+        content: {
+            sections: [
+                { title: "Prête pour l'évaluation finale ?", text: "Cette évaluation couvre l'ensemble des modules. Vous devez obtenir au moins 80% de bonnes réponses pour valider votre formation. Prenez votre temps et faites confiance à ce que vous avez appris !" }
+            ],
+            products: []
+        },
+        quiz: [
+            { question: "Que signifie PGA® dans le Complexe Santarome ?", options: ["Plantes, Graines, Algues", "Phyto, Gemmo, Aroma + Micronutrition", "Protection Globale Active", "Programme Gastro Avancé"], correct: 1, explanation: "Phytothérapie, Gemmothérapie, Aromathérapie + Micronutrition." },
+            { question: "Les bourgeons Santarome sont :", options: ["Importés et séchés", "Frais, Bio, sauvages, cueillis à la main en France", "Cultivés en serre", "Lyophilisés"], correct: 1, explanation: "Frais, Bio, sauvages et cueillis à la main en France." },
+            { question: "Quel produit recommander pour la ménopause ?", options: ["Ginkgo Bio", "Macérat Ménopause Bio (Framboisier)", "Guarana Bio", "Radis Noir Bio"], correct: 1, explanation: "Le Macérat Ménopause Bio avec Framboisier, Airelle, Bouleau." },
+            { question: "Dosage de l'Artichaut Bio dans Bien-Être du Foie ?", options: ["500 mg", "1000 mg", "2500 mg", "5000 mg"], correct: 2, explanation: "2500 mg d'équivalent plante sèche." },
+            { question: "Durée moyenne d'une cure en ampoules ?", options: ["7 jours", "14 jours", "20 jours", "60 jours"], correct: 2, explanation: "Les cures d'ampoules sont en moyenne de 20 jours." },
+            { question: "Pour un client sensible à la caféine qui veut de l'énergie ?", options: ["Vita'Max Booster 6G", "Guarana Bio", "Maca Tonus Bio", "Programme Détox"], correct: 2, explanation: "Maca Tonus Bio — tonique SANS caféine." },
+            { question: "Le 5-HTP du Griffonia est un précurseur de :", options: ["Mélatonine", "Dopamine", "Sérotonine", "Adrénaline"], correct: 2, explanation: "Le 5-HTP est un précurseur de la sérotonine." },
+            { question: "Première étape de la méthode ACCROCHE ?", options: ["Conseiller", "Creuser le besoin", "Accueillir avec un sourire", "Rassurer sur la qualité"], correct: 2, explanation: "Toujours ACCUEILLIR d'abord." },
+            { question: "Le Programme Détox Bio 30 jours a quelle triple action ?", options: ["Brûle, Draine, Coupe", "Détoxifie, Élimine, Reminéralise", "Hydrate, Nourrit, Protège", "Purifie, Tonifie, Régénère"], correct: 1, explanation: "DÉTOXIFIE → ÉLIMINE → REMINÉRALISE." },
+            { question: "Quand commencer le Préparateur Solaire ?", options: ["La veille", "2-3 semaines avant l'exposition", "Pendant l'exposition", "Après l'exposition"], correct: 1, explanation: "2-3 semaines avant pour préparer la peau." }
+        ]
+    }
+];
+// ═══════════════════════════════════════════════════════════════
+// COMPONENTS
+// ═══════════════════════════════════════════════════════════════
+function ProgressBar({ value, max, color = "var(--orange)" }) {
+    return (React.createElement("div", { style: { width: "100%", height: 8, borderRadius: 4, background: "rgba(255,255,255,0.2)", overflow: "hidden" } },
+        React.createElement("div", { style: { width: `${(value / max) * 100}%`, height: "100%", borderRadius: 4,
+                background: `linear-gradient(90deg, ${color}, ${color}cc)`,
+                transition: "width 0.6s cubic-bezier(0.4,0,0.2,1)" } })));
+}
+function Badge({ children, color = "var(--orange)" }) {
+    return React.createElement("span", { style: { display: "inline-block", padding: "3px 10px", borderRadius: 20,
+            background: color + "18", color, fontSize: 12, fontWeight: 600 } }, children);
+}
+function ProductCard({ product, expanded, onToggle }) {
+    return (React.createElement("div", { className: "product-card", onClick: onToggle, style: {
+            background: "var(--white)", borderRadius: 14, padding: 20, cursor: "pointer",
+            border: expanded ? "2px solid var(--orange)" : "1px solid #e8e8e8",
+            boxShadow: expanded ? "0 8px 30px rgba(255,107,53,0.15)" : "0 2px 8px rgba(0,0,0,0.05)",
+            marginBottom: 12
+        } },
+        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+            React.createElement("div", null,
+                React.createElement(Badge, { color: "var(--accent)" }, product.category),
+                React.createElement("h4", { style: { margin: "8px 0 4px", color: "var(--dark)", fontSize: 16 } }, product.name),
+                React.createElement("span", { style: { color: "var(--accent)", fontSize: 13 } }, product.format)),
+            React.createElement("span", { style: { fontSize: 22, color: "var(--orange)", transition: "transform 0.3s",
+                    transform: expanded ? "rotate(180deg)" : "rotate(0deg)" } }, "\u25BE")),
+        expanded && (React.createElement("div", { className: "fade-in", style: { marginTop: 16, paddingTop: 16, borderTop: "1px solid #f0f0f0" } },
+            React.createElement("div", { style: { marginBottom: 14 } },
+                React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "var(--accent)", marginBottom: 6, textTransform: "uppercase", letterSpacing: 1 } }, "Points cl\u00E9s"),
+                product.keyPoints.map((p, i) => (React.createElement("div", { key: i, style: { display: "flex", gap: 8, marginBottom: 4, fontSize: 14, color: "var(--dark)" } },
+                    React.createElement("span", { style: { color: "var(--orange)" } }, "\u25CF"),
+                    " ",
+                    p)))),
+            React.createElement("div", { style: { display: "flex", gap: 16, flexWrap: "wrap" }, className: "flex-wrap-mobile" },
+                React.createElement("div", { style: { flex: 1, minWidth: 180, padding: 12, background: "var(--orange-light)", borderRadius: 10 } },
+                    React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "var(--orange)", marginBottom: 4, textTransform: "uppercase" } }, "Posologie"),
+                    React.createElement("div", { style: { fontSize: 14, color: "var(--dark)" } }, product.usage)),
+                React.createElement("div", { style: { flex: 2, minWidth: 200, padding: 12, background: "var(--accent-light)", borderRadius: 10 } },
+                    React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "var(--accent)", marginBottom: 4, textTransform: "uppercase" } }, "\uD83D\uDCA1 Argument de vente"),
+                    React.createElement("div", { style: { fontSize: 14, color: "var(--dark)", fontStyle: "italic" } }, product.argument)))))));
+}
+// ═══════════════════════════════════════════════════════════════
+// MAIN APP
+// ═══════════════════════════════════════════════════════════════
+function App() {
+    const [view, setView] = useState("dashboard");
+    const [currentModule, setCurrentModule] = useState(0);
+    const [unlockedModules, setUnlockedModules] = useState([1]);
+    const [moduleScores, setModuleScores] = useState({});
+    const [expandedProduct, setExpandedProduct] = useState(null);
+    const [quizState, setQuizState] = useState({ current: 0, answers: [], showResult: false, selectedAnswer: null });
+    const [showRoleplayAnswer, setShowRoleplayAnswer] = useState(false);
+    const [contentTab, setContentTab] = useState("learn");
+    const [totalScore, setTotalScore] = useState(0);
+    useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [view, currentModule, contentTab]);
+    const mod = MODULES[currentModule];
+    const openModule = (id) => {
+        if (!unlockedModules.includes(id))
+            return;
+        setCurrentModule(id - 1);
+        setContentTab("learn");
+        setExpandedProduct(null);
+        setView("module");
+    };
+    const startQuiz = () => {
+        setQuizState({ current: 0, answers: [], showResult: false, selectedAnswer: null });
+        setView("quiz");
+    };
+    const answerQuiz = (idx) => {
+        if (quizState.showResult)
+            return;
+        setQuizState(prev => (Object.assign(Object.assign({}, prev), { selectedAnswer: idx, showResult: true })));
+    };
+    const nextQuestion = () => {
+        const isCorrect = quizState.selectedAnswer === mod.quiz[quizState.current].correct;
+        const newAnswers = [...quizState.answers, isCorrect];
+        if (quizState.current + 1 >= mod.quiz.length) {
+            const score = newAnswers.filter(Boolean).length;
+            const pct = Math.round((score / mod.quiz.length) * 100);
+            setModuleScores(prev => (Object.assign(Object.assign({}, prev), { [mod.id]: pct })));
+            if (pct >= 60 && !unlockedModules.includes(mod.id + 1) && mod.id < MODULES.length) {
+                setUnlockedModules(prev => [...prev, mod.id + 1]);
+            }
+            const allScores = Object.assign(Object.assign({}, moduleScores), { [mod.id]: pct });
+            const vals = Object.values(allScores);
+            setTotalScore(vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0);
+            setQuizState({ current: 0, answers: newAnswers, showResult: false, selectedAnswer: null });
+            setView("results");
+        }
+        else {
+            setQuizState({ current: quizState.current + 1, answers: newAnswers, showResult: false, selectedAnswer: null });
+        }
+    };
+    const completedModules = Object.keys(moduleScores).length;
+    const globalProgress = Math.round((completedModules / MODULES.length) * 100);
+    // ═══ DASHBOARD ═══
+    if (view === "dashboard") {
+        return (React.createElement("div", { style: { minHeight: "100vh", background: "var(--light)" } },
+            React.createElement("div", { style: { background: `linear-gradient(135deg, var(--dark) 0%, var(--accent) 100%)`, padding: "36px 24px 32px", color: "white" } },
+                React.createElement("div", { style: { maxWidth: 900, margin: "0 auto" } },
+                    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, marginBottom: 6 } },
+                        React.createElement("span", { style: { fontSize: 28 } }, "\uD83D\uDD25"),
+                        React.createElement("span", { style: { fontSize: 13, fontWeight: 700, letterSpacing: 3, textTransform: "uppercase", color: "var(--orange)" } }, "IGNITE Learning")),
+                    React.createElement("h1", { style: { margin: "8px 0 4px", fontSize: 28, fontWeight: 800, lineHeight: 1.2, fontFamily: "'Playfair Display', serif" } }, "Formation Santarome"),
+                    React.createElement("p", { style: { margin: 0, fontSize: 15, opacity: 0.8 } }, "Ma\u00EEtrisez l'univers Santarome pour un conseil expert en parapharmacie"),
+                    React.createElement("div", { style: { marginTop: 22 } },
+                        React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 13 } },
+                            React.createElement("span", null, "Progression globale"),
+                            React.createElement("span", { style: { fontWeight: 700, color: "var(--orange)" } },
+                                globalProgress,
+                                "%")),
+                        React.createElement(ProgressBar, { value: completedModules, max: MODULES.length }),
+                        React.createElement("div", { style: { display: "flex", gap: 20, marginTop: 14, fontSize: 13, opacity: 0.8 } },
+                            React.createElement("span", null,
+                                "\uD83D\uDCDA ",
+                                completedModules,
+                                "/",
+                                MODULES.length,
+                                " modules"),
+                            React.createElement("span", null,
+                                "\u2B50 Score moyen : ",
+                                totalScore || "—",
+                                "%"))))),
+            React.createElement("div", { style: { maxWidth: 900, margin: "0 auto", padding: "24px 16px 60px" } },
+                React.createElement("div", { className: "grid-modules", style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16 } }, MODULES.map(m => {
+                    const unlocked = unlockedModules.includes(m.id);
+                    const score = moduleScores[m.id];
+                    const completed = score !== undefined;
+                    return (React.createElement("div", { key: m.id, onClick: () => openModule(m.id), className: `module-card ${!unlocked ? 'locked' : ''}`, style: {
+                            background: unlocked ? "var(--white)" : "#e8e8ea", borderRadius: 16, padding: 22,
+                            cursor: unlocked ? "pointer" : "not-allowed", opacity: unlocked ? 1 : 0.55,
+                            border: completed ? "2px solid var(--green)" : unlocked ? "1px solid #e0e0e0" : "1px solid #d0d0d0",
+                            boxShadow: unlocked ? "0 4px 16px rgba(0,0,0,0.06)" : "none",
+                            position: "relative", overflow: "hidden"
+                        } },
+                        completed && React.createElement("div", { style: {
+                                position: "absolute", top: 12, right: 12, width: 34, height: 34, borderRadius: "50%",
+                                background: score >= 80 ? "var(--green)" : "var(--gold)",
+                                display: "flex", alignItems: "center", justifyContent: "center",
+                                color: "white", fontSize: 12, fontWeight: 800
+                            } },
+                            score,
+                            "%"),
+                        !unlocked && React.createElement("div", { style: { position: "absolute", top: 14, right: 14, fontSize: 20 } }, "\uD83D\uDD12"),
+                        React.createElement("span", { style: { fontSize: 36 } }, m.icon),
+                        React.createElement("div", { style: { fontSize: 11, fontWeight: 700, color: "var(--orange)", marginTop: 10, textTransform: "uppercase", letterSpacing: 1.5 } },
+                            "Module ",
+                            m.id),
+                        React.createElement("h3", { style: { margin: "6px 0 4px", fontSize: 17, fontWeight: 700, color: "var(--dark)" } }, m.title),
+                        React.createElement("p", { style: { margin: 0, fontSize: 13, color: "var(--accent)", lineHeight: 1.4 } }, m.subtitle),
+                        React.createElement("div", { style: { marginTop: 12, fontSize: 12, color: "var(--accent)" } },
+                            "\u23F1 ",
+                            m.duration)));
+                }))),
+            React.createElement("div", { style: { textAlign: "center", padding: "20px", fontSize: 12, color: "var(--accent)", opacity: 0.6 } }, "\uD83D\uDD25 IGNITE Learning \u00D7 Santarome \u2014 Formation Animatrices Parapharmacie")));
+    }
+    // ═══ MODULE VIEW ═══
+    if (view === "module") {
+        const hasProducts = mod.content.products && mod.content.products.length > 0;
+        const hasRoleplay = mod.roleplay;
+        return (React.createElement("div", { style: { minHeight: "100vh", background: "var(--light)" } },
+            React.createElement("div", { style: { background: `linear-gradient(135deg, var(--dark), var(--accent))`, padding: "20px 24px", color: "white" } },
+                React.createElement("div", { style: { maxWidth: 800, margin: "0 auto" } },
+                    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, marginBottom: 4 } },
+                        React.createElement("button", { onClick: () => setView("dashboard"), style: {
+                                background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 8,
+                                padding: "6px 14px", color: "white", cursor: "pointer", fontSize: 14, fontFamily: "inherit"
+                            } }, "\u2190 Retour"),
+                        React.createElement("span", { style: { fontSize: 11, fontWeight: 700, letterSpacing: 2, color: "var(--orange)", textTransform: "uppercase" } },
+                            "Module ",
+                            mod.id)),
+                    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, marginTop: 8 } },
+                        React.createElement("span", { style: { fontSize: 32 } }, mod.icon),
+                        React.createElement("div", null,
+                            React.createElement("h2", { style: { margin: 0, fontSize: 22, fontWeight: 800, fontFamily: "'Playfair Display', serif" } }, mod.title),
+                            React.createElement("p", { style: { margin: 0, fontSize: 14, opacity: 0.7 } }, mod.subtitle))))),
+            React.createElement("div", { style: { background: "var(--white)", borderBottom: "1px solid #e8e8e8", position: "sticky", top: 0, zIndex: 10 } },
+                React.createElement("div", { style: { maxWidth: 800, margin: "0 auto", display: "flex" } }, [{ key: "learn", label: "📖 Cours", show: true }, { key: "products", label: "🏷️ Produits", show: hasProducts }].filter(t => t.show).map(tab => (React.createElement("button", { key: tab.key, onClick: () => setContentTab(tab.key), style: {
+                        flex: 1, padding: "14px 0", border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600, fontFamily: "inherit",
+                        background: contentTab === tab.key ? "var(--white)" : "transparent",
+                        color: contentTab === tab.key ? "var(--orange)" : "var(--accent)",
+                        borderBottom: contentTab === tab.key ? "3px solid var(--orange)" : "3px solid transparent"
+                    } }, tab.label))))),
+            React.createElement("div", { style: { maxWidth: 800, margin: "0 auto", padding: "24px 16px 100px" } },
+                contentTab === "learn" && (React.createElement("div", { className: "fade-in" },
+                    mod.content.sections.map((section, i) => (React.createElement("div", { key: i, style: { background: "var(--white)", borderRadius: 14, padding: 24, marginBottom: 16, boxShadow: "0 2px 10px rgba(0,0,0,0.04)" } },
+                        section.title && React.createElement("h3", { style: { margin: "0 0 12px", color: "var(--dark)", fontSize: 18, fontWeight: 700 } }, section.title),
+                        section.text && React.createElement("p", { style: { margin: "0 0 14px", color: "var(--accent)", lineHeight: 1.7, fontSize: 15 } }, section.text),
+                        section.bullets && (React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, section.bullets.map((b, j) => (React.createElement("div", { key: j, style: { display: "flex", gap: 10, padding: "10px 14px", borderRadius: 10,
+                                background: j % 2 === 0 ? "var(--orange-light)" : "var(--accent-light)",
+                                fontSize: 14, color: "var(--dark)", lineHeight: 1.5 } },
+                            React.createElement("span", { style: { color: "var(--orange)", fontWeight: 700, flexShrink: 0 } }, "\u25B8"),
+                            React.createElement("span", null, b))))))))),
+                    React.createElement("div", { style: { display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }, className: "flex-wrap-mobile" },
+                        React.createElement("button", { className: "btn-primary", onClick: startQuiz, style: { flex: 1, minWidth: 200 } }, "\uD83C\uDFAF Lancer le Quiz"),
+                        hasRoleplay && (React.createElement("button", { className: "btn-secondary", onClick: () => { setShowRoleplayAnswer(false); setView("roleplay"); }, style: { flex: 1, minWidth: 200 } }, "\uD83D\uDCAC Mise en Situation"))))),
+                contentTab === "products" && hasProducts && (React.createElement("div", { className: "fade-in" },
+                    React.createElement("p", { style: { color: "var(--accent)", fontSize: 14, marginBottom: 16 } }, "Cliquez sur une fiche pour d\u00E9couvrir d\u00E9tails, posologie et argument de vente."),
+                    mod.content.products.map((product, i) => (React.createElement(ProductCard, { key: i, product: product, expanded: expandedProduct === i, onToggle: () => setExpandedProduct(expandedProduct === i ? null : i) }))))))));
+    }
+    // ═══ QUIZ ═══
+    if (view === "quiz") {
+        const q = mod.quiz[quizState.current];
+        return (React.createElement("div", { style: { minHeight: "100vh", background: "var(--light)" } },
+            React.createElement("div", { style: { background: `linear-gradient(135deg, var(--dark), var(--accent))`, padding: "20px 24px", color: "white" } },
+                React.createElement("div", { style: { maxWidth: 700, margin: "0 auto" } },
+                    React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+                        React.createElement("button", { onClick: () => setView("module"), style: {
+                                background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 8,
+                                padding: "6px 14px", color: "white", cursor: "pointer", fontSize: 14, fontFamily: "inherit"
+                            } }, "\u2190 Quitter"),
+                        React.createElement("span", { style: { fontSize: 14, fontWeight: 600 } },
+                            mod.icon,
+                            " Question ",
+                            quizState.current + 1,
+                            "/",
+                            mod.quiz.length)),
+                    React.createElement("div", { style: { marginTop: 12 } },
+                        React.createElement(ProgressBar, { value: quizState.current + 1, max: mod.quiz.length })))),
+            React.createElement("div", { style: { maxWidth: 700, margin: "0 auto", padding: "32px 16px" } },
+                React.createElement("div", { className: "fade-in", style: { background: "var(--white)", borderRadius: 18, padding: 28, boxShadow: "0 4px 20px rgba(0,0,0,0.08)" } },
+                    React.createElement("h3", { style: { margin: "0 0 24px", color: "var(--dark)", fontSize: 19, lineHeight: 1.5, fontWeight: 700 } }, q.question),
+                    React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, q.options.map((opt, i) => {
+                        const isSelected = quizState.selectedAnswer === i;
+                        const isCorrect = i === q.correct;
+                        const showCorrect = quizState.showResult && isCorrect;
+                        const showWrong = quizState.showResult && isSelected && !isCorrect;
+                        return (React.createElement("button", { key: i, onClick: () => answerQuiz(i), className: `quiz-option ${quizState.showResult ? 'disabled' : ''}`, style: {
+                                padding: "16px 20px", borderRadius: 12, fontSize: 15, textAlign: "left", fontFamily: "inherit",
+                                cursor: quizState.showResult ? "default" : "pointer",
+                                background: showCorrect ? "rgba(46,204,113,0.12)" : showWrong ? "rgba(231,76,60,0.12)" : isSelected ? "var(--orange-light)" : "var(--light)",
+                                border: showCorrect ? "2px solid var(--green)" : showWrong ? "2px solid var(--red)" : isSelected ? "2px solid var(--orange)" : "1px solid #e0e0e0",
+                                color: "var(--dark)", fontWeight: isSelected ? 600 : 400
+                            } },
+                            React.createElement("span", { style: { marginRight: 10, fontWeight: 700, color: showCorrect ? "var(--green)" : showWrong ? "var(--red)" : "var(--accent)" } },
+                                String.fromCharCode(65 + i),
+                                "."),
+                            opt,
+                            showCorrect && React.createElement("span", { style: { float: "right", fontSize: 18 } }, "\u2705"),
+                            showWrong && React.createElement("span", { style: { float: "right", fontSize: 18 } }, "\u274C")));
+                    })),
+                    quizState.showResult && (React.createElement("div", { className: "fade-in", style: {
+                            marginTop: 20, padding: 18, borderRadius: 12,
+                            background: quizState.selectedAnswer === q.correct ? "rgba(46,204,113,0.08)" : "rgba(231,76,60,0.08)",
+                            border: `1px solid ${quizState.selectedAnswer === q.correct ? "var(--green)" : "var(--red)"}22`
+                        } },
+                        React.createElement("div", { style: { fontWeight: 700, color: quizState.selectedAnswer === q.correct ? "var(--green)" : "var(--red)", marginBottom: 6, fontSize: 15 } }, quizState.selectedAnswer === q.correct ? "🎉 Bravo !" : "💡 Pas tout à fait..."),
+                        React.createElement("div", { style: { color: "var(--dark)", fontSize: 14, lineHeight: 1.6 } }, q.explanation))),
+                    quizState.showResult && (React.createElement("button", { className: "btn-primary", onClick: nextQuestion, style: { marginTop: 20, width: "100%" } }, quizState.current + 1 >= mod.quiz.length ? "📊 Voir mes résultats" : "Suivant →"))))));
+    }
+    // ═══ ROLEPLAY ═══
+    if (view === "roleplay" && mod.roleplay) {
+        const rp = mod.roleplay;
+        return (React.createElement("div", { style: { minHeight: "100vh", background: "var(--light)" } },
+            React.createElement("div", { style: { background: `linear-gradient(135deg, var(--dark), var(--accent))`, padding: "20px 24px", color: "white" } },
+                React.createElement("div", { style: { maxWidth: 700, margin: "0 auto" } },
+                    React.createElement("button", { onClick: () => setView("module"), style: {
+                            background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 8,
+                            padding: "6px 14px", color: "white", cursor: "pointer", fontSize: 14, fontFamily: "inherit"
+                        } }, "\u2190 Retour au module"),
+                    React.createElement("h2", { style: { margin: "12px 0 4px", fontSize: 20, fontWeight: 800, fontFamily: "'Playfair Display', serif" } }, "\uD83D\uDCAC Mise en Situation"),
+                    React.createElement("p", { style: { margin: 0, opacity: 0.8, fontSize: 14 } }, "Exercez-vous au conseil client"))),
+            React.createElement("div", { style: { maxWidth: 700, margin: "0 auto", padding: "24px 16px" } },
+                React.createElement("div", { className: "fade-in", style: { background: "var(--white)", borderRadius: 16, padding: 24, marginBottom: 16, boxShadow: "0 4px 16px rgba(0,0,0,0.06)", borderLeft: "4px solid var(--orange)" } },
+                    React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "var(--orange)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 } }, "Sc\u00E9nario"),
+                    React.createElement("p", { style: { fontSize: 16, lineHeight: 1.7, color: "var(--dark)", margin: 0, fontStyle: "italic" } },
+                        "\u00AB ",
+                        rp.scenario,
+                        " \u00BB")),
+                React.createElement("div", { style: { background: "var(--accent-light)", borderRadius: 12, padding: 16, marginBottom: 20, display: "flex", gap: 12, alignItems: "center" } },
+                    React.createElement("span", { style: { fontSize: 32 } }, "\uD83D\uDC64"),
+                    React.createElement("div", null,
+                        React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "var(--accent)", textTransform: "uppercase" } }, "Profil client"),
+                        React.createElement("div", { style: { fontSize: 14, color: "var(--dark)" } }, rp.clientProfile))),
+                React.createElement("div", { style: { background: "var(--white)", borderRadius: 16, padding: 24, boxShadow: "0 4px 16px rgba(0,0,0,0.06)", marginBottom: 16 } },
+                    React.createElement("h3", { style: { margin: "0 0 12px", color: "var(--dark)", fontSize: 17 } }, "\uD83E\uDD14 Que r\u00E9pondez-vous ?"),
+                    React.createElement("p", { style: { color: "var(--accent)", fontSize: 14, lineHeight: 1.6 } }, "Prenez un moment pour r\u00E9fl\u00E9chir. Quels produits proposez-vous ? Quels arguments ? Comment structurez-vous votre conseil ?"),
+                    !showRoleplayAnswer ? (React.createElement("button", { className: "btn-primary", onClick: () => setShowRoleplayAnswer(true), style: { marginTop: 16, width: "100%" } }, "\uD83D\uDC40 Voir la r\u00E9ponse id\u00E9ale")) : (React.createElement("div", { className: "fade-in", style: { marginTop: 20, padding: 20, background: "rgba(46,204,113,0.06)", borderRadius: 14, border: "1px solid rgba(46,204,113,0.15)" } },
+                        React.createElement("div", { style: { fontSize: 13, fontWeight: 700, color: "var(--green)", marginBottom: 14, textTransform: "uppercase", letterSpacing: 1 } }, "\u2705 R\u00E9ponse mod\u00E8le"),
+                        rp.idealResponse.map((step, i) => (React.createElement("div", { key: i, style: { display: "flex", gap: 12, marginBottom: 10, padding: "10px 14px", background: "var(--white)", borderRadius: 10, fontSize: 14, color: "var(--dark)", lineHeight: 1.6 } },
+                            React.createElement("span", { style: { color: "var(--green)", fontWeight: 800, flexShrink: 0 } },
+                                i + 1,
+                                "."),
+                            React.createElement("span", null, step))))))),
+                React.createElement("button", { className: "btn-secondary", onClick: () => setView("module"), style: { width: "100%" } }, "\u2190 Retour au module"))));
+    }
+    // ═══ RESULTS ═══
+    if (view === "results") {
+        const score = moduleScores[mod.id] || 0;
+        const passed = score >= 60;
+        const isFinal = mod.id === 10;
+        return (React.createElement("div", { style: { minHeight: "100vh", background: "var(--light)" } },
+            React.createElement("div", { style: { background: `linear-gradient(135deg, ${passed ? "#2ECC71" : "#E74C3C"}dd, ${passed ? "#27ae60" : "#c0392b"})`, padding: "40px 24px", color: "white", textAlign: "center" } },
+                React.createElement("div", { className: "fade-in" },
+                    React.createElement("div", { style: { fontSize: 60, marginBottom: 12 } }, passed ? (score >= 80 ? "🏆" : "🎉") : "💪"),
+                    React.createElement("h2", { style: { margin: "0 0 8px", fontSize: 26, fontWeight: 800, fontFamily: "'Playfair Display', serif" } }, passed ? (score >= 80 ? "Excellent !" : "Bravo !") : "Encore un effort !"),
+                    React.createElement("div", { style: { display: "inline-block", padding: "12px 32px", borderRadius: 50, background: "rgba(255,255,255,0.2)", fontSize: 36, fontWeight: 800, margin: "12px 0" } },
+                        score,
+                        "%"),
+                    React.createElement("p", { style: { opacity: 0.9, fontSize: 15 } },
+                        mod.icon,
+                        " ",
+                        mod.title,
+                        " \u2014 ",
+                        quizState.answers.filter(Boolean).length,
+                        "/",
+                        mod.quiz.length,
+                        " bonnes r\u00E9ponses"))),
+            React.createElement("div", { style: { maxWidth: 600, margin: "0 auto", padding: "24px 16px 60px" } },
+                isFinal && passed && (React.createElement("div", { className: "fade-in", style: { background: "linear-gradient(135deg, #fceabb, #f8b500)", borderRadius: 16, padding: 24, textAlign: "center", marginBottom: 20, boxShadow: "0 4px 20px rgba(248,181,0,0.3)" } },
+                    React.createElement("div", { style: { fontSize: 48 } }, "\uD83C\uDF93"),
+                    React.createElement("h3", { style: { color: "var(--dark)", margin: "8px 0" } }, "Formation Valid\u00E9e !"),
+                    React.createElement("p", { style: { color: "var(--dark)", fontSize: 14, opacity: 0.8 } }, "Vous \u00EAtes d\u00E9sormais certifi\u00E9e IGNITE Learning \u00D7 Santarome"))),
+                !passed && (React.createElement("div", { style: { background: "var(--white)", borderRadius: 14, padding: 20, marginBottom: 16, border: "1px solid rgba(255,107,53,0.2)" } },
+                    React.createElement("p", { style: { color: "var(--accent)", fontSize: 14, lineHeight: 1.6, margin: 0 } },
+                        "Il faut au moins ",
+                        React.createElement("strong", null, "60%"),
+                        " pour d\u00E9bloquer le module suivant. Relisez le cours et les fiches produit, puis retentez le quiz !"))),
+                React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } },
+                    React.createElement("button", { className: "btn-primary", onClick: () => setView("module") }, "\uD83D\uDCD6 Revoir le module"),
+                    passed && mod.id < MODULES.length && (React.createElement("button", { className: "btn-secondary btn-green", onClick: () => openModule(mod.id + 1) }, "\u25B6 Module suivant")),
+                    React.createElement("button", { className: "btn-secondary", onClick: () => setView("dashboard") }, "\uD83C\uDFE0 Retour au tableau de bord")))));
+    }
+    return null;
+}
+ReactDOM.render(React.createElement(App, null), document.getElementById('root'));
+
+</script>
+</body>
+</html>
